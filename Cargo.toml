@@ -1,0 +1,21 @@
+[package]
+name = "studio-vulkan-cinema"
+version = "2.0.0"
+edition = "2021"
+authors = ["Shay Kadosh"]
+description = "Studio Vulkan Cinema — GTK 4.11 Vulkan Video Player with 4-Edge Ambilight, Real-Time Shaders, RGB Scope & 32-Bit Audio DSP"
+
+[dependencies]
+gtk = { version = "0.11", package = "gtk4", features = ["v4_22"] }
+cairo-rs = { version = "0.22", features = ["png"] }
+gstreamer = "0.25"
+gstreamer-app = "0.25"
+gstreamer-video = "0.25"
+url = "2.5"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
