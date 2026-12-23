@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.shaykadosh.StudioVulkanCinema</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Studio Vulkan Cinema</name>
+  <summary>GTK 4.11 Vulkan Video Player with 4-Edge Ambilight, Real-Time Shaders &amp; 32-Bit Audio DSP</summary>
+
+  <developer id="io.github.shaykadosh">
+    <name>Shay Kadosh</name>
+  </developer>
+
+  <description>
+    <p>
+      Studio Vulkan Cinema is a next-generation Linux video player built in pure Rust with GTK 4.11 (GSK Vulkan Renderer) and GStreamer 32-Bit Float audio DSP.
+    </p>
+    <ul>
+      <li>True 4-sided directional Ambilight Cinema Glow radiating dynamically from Top, Bottom, Left, and Right video edges</li>
+      <li>5 Real-Time Video Shaders running off the UI thread: HDR Cinema + CAS, Cyberpunk CRT + Chromatic Aberration, Thermal IR (FLIR), Neon Edge Vision (Sobel), and Direct Raw</li>
+      <li>Live Glassmorphic Studio HUD with 3-channel RGB/Luma Waveform Scope and 32-Bit Float Audio RTA with Peak Hold</li>
+      <li>5 Studio Cinema Themes, native MenuBar, playlist sidebar, speed control, fullscreen double-click, and Soft-Knee Cinema Punch audio DSP</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.shaykadosh.StudioVulkanCinema.desktop</launchable>
+  <provides>
+    <binary>studio-vulkan-cinema</binary>
+  </provides>
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="3.0.0" date="2026-12-20">
+      <description>
+        <p>Studio Vulkan Cinema V3.0 (libadwaita Edition): Native Wayland GTK 4 + libadwaita redesign with AdwHeaderBar, toggleable classic PopoverMenuBar, 10 Studio Cinema Themes, 2-card Slide-Out Studio Deck (Color Grading + 32-Bit Audio EQ), searchable Playlist sidebar with file size/format metadata, circular hero transport controls, Hebrew-layout-safe shortcuts, and smooth fullscreen chrome auto-hide.</p>
+      </description>
+    </release>
+    <release version="2.0.0" date="2026-12-04">
+      <description>
+        <p>Studio Vulkan Cinema V2.0 Ultimate Edition: Vulkan Split-Screen Compare with draggable divider, 3.5x Magnifier Loupe &amp; RGB/Hex Pixel Inspector, Live Studio Deck (Vulkan Color Grading + 32-Bit 3-Band EQ), SRT Subtitle Engine (UTF-8 &amp; Hebrew CP1255), Frame-by-Frame Step &amp; A–B Repeat Loop, Broadcast Chroma Vectorscope + FPS/ms Telemetry HUD, seamless Gaussian 4-Edge Ambilight, and AVX2 L1-LUT SIMD shader acceleration.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-04">
+      <description>
+        <p>Studio Vulkan Cinema V1.2: pitch-preserving speed (scaletempo), auto-makeup 32-bit Cinema Punch + limiter, PNG frame snapshots, loop mode, aspect ratio switcher, mouse wheel volume, full-color OSD overlay, and auto-hide fullscreen chrome.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-12-04">
+      <description>
+        <p>Initial release of Studio Vulkan Cinema V1 powered by Rust, GTK 4.11 Vulkan, and GStreamer.</p>
+      </description>
+    </release>
+  </releases>
+</component>

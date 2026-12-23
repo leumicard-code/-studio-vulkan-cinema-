@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Studio Vulkan Cinema
+GenericName=Vulkan Video Player
+Comment=GTK 4.11 Vulkan Video Player with 4-Edge Ambilight, Real-Time Shaders, RGB Scope and 32-Bit Audio DSP
+Exec=studio-vulkan-cinema %F
+Icon=io.github.shaykadosh.StudioVulkanCinema
+Terminal=false
+Categories=AudioVideo;Video;Player;GTK;
+Keywords=video;player;vulkan;shaders;ambilight;hdr;crt;thermal;gstreamer;
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;
+StartupNotify=true
+StartupWMClass=io.github.shaykadosh.StudioVulkanCinema
