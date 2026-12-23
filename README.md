@@ -1,158 +1,144 @@
-<img width="442" height="170" alt="Vulkan_170px_Dec16" src="https://github.com/user-attachments/assets/12047158-ef4f-470d-9b10-068950550442" />
+# Studio Vulkan Cinema V3
 
-<img width="1280" height="1024" alt="image" src="https://github.com/user-attachments/assets/851f6071-4b7a-4f87-b75f-c58805132df1" />
-
-# Studio Vulkan Cinema V2.0 — Ultimate Edition 🎬🌋
-
-**Not another gray player.**
-
-A Vulkan + Rust + GTK 4 video player with real-time shaders, studio-grade scopes, and a 32-bit float audio engine. Built for speed, clarity, and beauty — no bloat, no ads, no tracking.
-
-[Split-Screen RAW vs HDR Cinema](screenshots/split-screen.png)
-
-## Why Vulkan?
-
-When you let Vulkan + Rust work directly on pixels and audio, you get software that feels like a race-car engine — while every other player feels like a cart in traffic.
-
-- Direct GPU access, no middlemen
-- Real-time shaders at 60 FPS
-- Clean, sharp upscaling — no blur
-- Tiny, fast, native binary
-
-## V2.0 Features
-
-### 🌓 Vulkan Split-Screen Compare
-- Press `X` or click `Split`
-- Neon vertical line, draggable with mouse
-- Left: RAW original video
-- Right: Vulkan Shader + Color Grading
-- Works in real-time, even when paused
-
-### 🔍 Vulkan Magnifier Loupe & Pixel Inspector
-- Hold `Shift` or press `G` / click `Loupe`
-- Neon circular loupe, 3.5x magnification with Sharpen
-- Live capsule: color swatch, coordinates (X,Y), #HEX, RGB(r,g,b)
-- Direct read from `ImageSurface::data` — no memory duplication
-
-### 🎛 Live Video & Audio Studio Deck
-- Press `D` or click `Deck`
-- Thin Revealer drawer above bottom bar
-- **Vulkan Color Grading (4 sliders):** Bright, Contr, Sat, Sharp (CAS) — updates frame even when paused
-- **32-Bit Float EQ (3 sliders via equalizer-3bands):** Bass (100Hz), Vocal (1.1kHz), Air (11kHz) — wired before `spectrum`, so RTA reacts live
-- **Reset** — resets all 7 sliders in one click
-
-### 💬 Vulkan Subtitles Engine — `subtitles.rs`
-- Auto-load `<name>.srt` / `.he.srt` / `.en.srt` from same folder
-- Drag & drop `.srt` directly on window
-- File → Load Subtitles (.srt)...
-- Press `V` to toggle
-- Auto-detect UTF-8 + Windows-1255 (classic Hebrew ANSI)
-- Glassmorphism Pango capsule, full RTL / BiDi, Hebrew + English
-
-### 🎞 Frame-by-Frame Step + A–B Repeat Loop
-- `.` / `|▶` — Step 1 frame forward via `gst::event::Step`
-- `,` / `◀|` — Step 1 frame backward, using exact video framerate
-- `B` / `A-B` — Click 1: mark A, Click 2: mark B and loop A–B, Click 3: cancel
-
-### 📊 HUD — Scope ↔ Vectorscope + FPS • ms
-- Press `H` / click `HUD` to cycle:
-  - `HUD: Scope` — RGB / Luma Parade
-  - `HUD: Vector` — Chroma Vectorscope 32x32 with R / Mg / B / Cy / G / Yl targets
-  - `HUD: OFF`
-- Live title: `FPS • ms Rust Shader` — measured with `Instant::now()`
-- 32-Bit Float Audio RTA with Peak-Hold
-
-### 🎨 Vulkan Shaders — `shaders.rs`
-5 shader modes, all real-time:
-1. **Normal** — Clean, sharp, no blur
-2. **HDR Cinema** — Cinematic contrast, color, punch
-3. **Chromatic Aberration** — Real lens split, cinematic look
-4. **FLIR Thermal** — Thermal IR: Blue = cold, Red = hot, White = hottest
-5. **Sobel Neon Edge** — Neon cyan / magenta outlines on black, 60 FPS
-6. **Cyberpunk CRT** — Phosphor, scanlines, bloom
-
-Plus:
-- 4-Zone Ambilight — Top / Bottom / Left / Right with `cairo::LinearGradient`
-- 3-Channel RGB Histogram — Runs on GStreamer streaming thread
-
-### 🔊 32-Bit Audio DSP Chain
-```
-audioconvert -> F32LE interleaved -> scaletempo -> audiodynamic
--> punch_boost (+3.8dB) -> equalizer-3bands -> spectrum -> volume -> rglimiter
-```
-- `scaletempo` gets only `interleaved` layout — audioconvert fixes AAC / Opus non-interleaved before it
-- Speed changes keep pitch smooth on every file
-- No clipping, no distortion
-
-## Architecture — Why It Never Freezes
-
-**The #1 rule: GTK Main Thread never does pixel loops.**
-
-- **GStreamer Streaming Thread** (`new_sample` in appsink) does all heavy work: shaders, Ambilight, RGB histogram, DSP
-- **UI Thread** only draws a buffer that is already 100% ready
-- Result: sliders, buttons, Loupe, Split — all smooth, even in 4K / 60 FPS
-
-**Borrow safety:**
-- `try_borrow_mut()` in volume / canvas — never panics, skips one frame if busy
-- All programmatic slider resets release borrows before `value-changed`
-
-## Keyboard Shortcuts
-
-| Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `X` | Split-Screen Compare |
-| `G` / `Shift` | Loupe / Pixel Inspector |
-| `D` | Studio Deck |
-| `V` | Subtitles On / Off |
-| `H` | HUD: Scope ↔ Vector ↔ OFF |
-| `B` | A–B Loop |
-| `.` | Step 1 frame forward |
-| `,` | Step 1 frame backward |
-| `C` / `📸` | Snap PNG to `~/Pictures` |
-| `←` / `→` | -5s / +5s |
-| `↑` / `↓` | Volume |
-
-## Build
-
-```bash
-cargo build --release
-```
-
-Requirements:
-- Rust (stable)
-- GTK 4.11
-- GStreamer 1.0 + `gst-plugins-good` + `gst-plugins-bad`
-- `cairo-rs = { version = "0.22", features = ["png"] }`
-
-Run native binary (fast testing, no Flatpak yet):
-```bash
-./target/release/studio-vulkan-cinema ~/Videos/movie.mp4
-```
-
-## Tested
-
-- GNOME 50, native binary
-- Audio chain: `audiotestsrc -> ... -> rglimiter` — `HOST_EQ_DSP_OK`
-- Video + Audio + Hebrew `.srt`: 87 frames in 3 sec, 0 GStreamer errors, 0 GTK CSS warnings, 0 crashes
-- `cargo build --release` — **0 warnings**
-
-## Files
-
-- `Cargo.toml` (2.0.0)
-- `main.rs` — GTK 4.11 Vulkan UI, thin bottom bar unified to top bar
-- `shaders.rs` — Vulkan shaders, Split-Screen, Color Grading, Vectorscope, ms measurement
-- `subtitles.rs` — SRT parser, UTF-8 + Windows-1255, RTL / BiDi
-
-## Philosophy
-
-- Tiny, fast, clean binaries — no 500MB bloat
-- No ads, no tracking, no heavy animations
-- Elegant, not loud — symmetry, one unit, no size differences
-- Every software deserves Vulkan
+A fast, native Wayland Linux video player written in **Rust** with **GTK 4 + libadwaita** (`GSK_RENDERER=vulkan`) and a **GStreamer 32-bit float Audio DSP** pipeline — featuring 4-edge Ambilight, real-time video pixel effects, live color grading & EQ, split-screen compare, a 3.5× pixel inspector loupe, broadcast scopes, and full Hebrew subtitle & keyboard-layout support.
 
 ---
 
-Built with Rust, Vulkan, GStreamer, GTK 4.11, Cairo, Pango.
-By Shay Kadosh.
+## Highlights
 
+- **Modern Native GTK 4 / libadwaita UI** — `AdwHeaderBar`, toggleable classic `PopoverMenuBar` (`Alt+M`), searchable Playlist sidebar with cached file sizes & formats, and **10 Studio Cinema themes** (default: *Midnight Cinema*, including *Frost Light* and *Rose Pine Dawn*).
+- **KDE-Style Fullscreen Auto-Hide** — Top header bar, optional menu bar, bottom transport panel, status strip, and Studio Deck float smoothly over the video (`AdwToolbarView` extend-to-edge) without resizing or jumping the picture. After **2.2s** idle (play, pause, or idle), the panels and cursor auto-hide; moving the mouse anywhere restores them immediately. Guarded against Wayland jitter, panel hover, open menus/popovers, and active seek/split drags, with dynamic OSD/Subtitle/HUD offsets.
+- **5 Real-Time Video Modes** — Off-thread single-pass multi-core CPU engine with L1-cache LUTs and zero extra shader crates:
+  - `HDR Cinema` (tone curve + horizontal CAS sharpening + saturation lift)
+  - `Cyber CRT` (chromatic aberration + scanlines)
+  - `Thermal IR` (FLIR-style thermal palette)
+  - `Neon Edge` (Sobel-like luminance edge detection tinted by theme accent)
+  - `Direct Raw` (bypass / grading-only path)
+- **Split-Screen Compare** — Draggable vertical divider comparing raw input vs. active shader + grading, with an on-canvas percentage pill. **Double-click the divider** to reset to `50%` without toggling fullscreen.
+- **3.5× Magnifier Loupe & Pixel Inspector** — Hold `Shift` or toggle `G` to inspect crisp `Nearest`-filtered pixels with a crosshair, `(x, y)` coordinates, `#HEX`, and `RGB` swatch.
+- **4-Edge Directional Ambilight** — 14 concentric Gaussian-weighted rounded rings dynamically radiating smoothed colors sampled from the Top, Bottom, Left, and Right edges of the **processed** frame.
+- **2-Card Live Studio Deck (`D`)** — Real-time sliders for **Color Grading** (*Brightness, Contrast, Saturation, Sharpness*) and **32-Bit Audio DSP** (*Bass, Vocal, Air* 3-band EQ, *Cinema Punch* soft-knee compressor + make-up boost, and *Reset*). Edits reprocess cached raw frames instantaneously even while paused.
+- **Glassmorphic Studio HUD (`H`)** — Switches between:
+  - **RGB / Luma Waveform Parade** + live FPS & Rust shader ms/frame
+  - **32×32 Cb/Cr Chroma Vectorscope** (scaled cleanly so pure primaries stay inside the graticule)
+  - **32-Band Audio RTA** with peak hold and smooth decay to zero on pause/mute
+- **32-Bit Float Audio DSP** — Pitch-preserving playback speed (`0.50×`–`2.00×` via `scaletempo`), 3-band equalizer (`equalizer-3bands`), soft-knee `audiodynamic` compressor + `+3.8 dB` make-up boost (*Cinema Punch*), optional 32-band `spectrum` analyzer, and `rglimiter`.
+- **Precision Playback & Playlist** — Accurate A–B repeat loop (with seek cooldown), single-video loop, frame-by-frame stepping (`,` / `.`) preserving playback rate, millisecond-accurate `-5s` / `+5s` jumps, EOS auto-rewind on `Play`, drag-and-drop multi-file support (`gdk::FileList` + `gio::File`) including simultaneous video + `.srt` drops, relative CLI paths & `file://` URIs, and PNG frame snapshots with millisecond timestamps in `~/Pictures`.
+- **Hebrew-First SRT Subtitle Engine** — Auto-detects **UTF-8 (BOM)**, **UTF-16 LE/BE (BOM)**, and full **Windows-1255** (including niqqud, geresh `׳`, gershayim `״`, `×`/`÷`, `LRM`/`RLM`). Handles whitespace-only block separators, safe HTML/ASS tag stripping (preserving literal `<` like `"ציון < 100"`), HTML entity decoding, overlapping multi-speaker cues, and companion auto-load (`.srt`, `.he.srt`, `.heb.srt`, `.iw.srt`, `.en.srt`, `.eng.srt`).
+
+---
+
+## Architecture
+
+| Layer | Implementation |
+| --- | --- |
+| **UI & Compositing** | `gtk4` (`0.11`, `v4_22`) + `libadwaita` (`0.9`, `v1_6`) with `GSK_RENDERER=vulkan`, drawing opaque `cairo::Format::Rgb24` frames |
+| **Video Decode & Audio DSP** | `gstreamer` (`0.25`): `playbin` → multi-threaded `videoconvert` → `BGRA` `appsink` (off-thread); `audioconvert → F32LE → scaletempo → equalizer-3bands → audiodynamic → volume → spectrum (optional) → volume → rglimiter → audioconvert → audioresample → autoaudiosink` |
+| **Pixel Processing (`src/shaders.rs`)** | **Single-pass** multi-core CPU engine (`std::thread::scope`, running band 0 on the calling thread) using 256-entry L1-cache tone/palette LUTs, fixed-point (`>> 8`) math with zero inner-loop divisions, bounds-checked frame validation (`Option<ProcessedFrame>`), and a safe-Rust `PooledBgra` buffer pool to recycle frame buffers without repeated multi-MB allocations |
+| **Frame Telemetry** | Sparse `4×4` analysis pass over the **processed output frame** (cache-hot) computing 4-edge Ambilight, 32-bin RGB/Luma parade, and 32×32 Cb/Cr vectorscope so scopes react live to grading and shader changes |
+| **Subtitles (`src/subtitles.rs`)** | Binary-searched `O(log N)` active cue lookup with overlapping cue joining and full UTF-8 / UTF-16 / Windows-1255 decoding |
+
+> **Design note:** Despite the *Vulkan* name (referring to GTK 4's GSK Vulkan renderer), the pixel shader modes in `src/shaders.rs` currently run as a fused single-pass **CPU** software pipeline in pure Rust — no `wgpu`/`ash`/GLSL shader compiler dependencies required.
+
+---
+
+## Benchmarks
+
+Measured with `cargo test --release -- --nocapture` on full grading (`brightness`, `contrast`, `saturation`, `sharpen = 2.0`) with `PooledBgra` enabled:
+
+| Resolution | HDR Cinema | Cyber CRT | Thermal IR | Neon Edge | Direct Raw |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **1024×576** | 1.84 ms/frame | 0.82 ms/frame | 0.34 ms/frame | 1.16 ms/frame | 1.00 ms/frame |
+| **1920×1080** | 4.23 ms/frame | 2.76 ms/frame | 1.03 ms/frame | 3.97 ms/frame | 3.36 ms/frame |
+
+---
+
+## Keyboard Shortcuts
+
+All single-key shortcuts automatically work on both **English and Hebrew keyboard layouts**.
+
+| Shortcut | Hebrew Key | Action |
+| --- | :---: | --- |
+| `Space` | — | Play / Pause |
+| `F` / `F11` / Double-Click | `כ` | Toggle Fullscreen |
+| `Esc` | — | Exit Fullscreen (or clear & unfocus playlist search) |
+| `←` / `→` | — | Seek Backward / Forward 5s |
+| `↑` / `↓` / Mouse Wheel | — | Volume ±5% (0%–150%) |
+| `,` / `.` | `ת` / `ץ` | Step Backward / Forward 1 Frame |
+| `M` | `צ` | Mute / Unmute |
+| `L` | `ך` | Toggle Single-Video Loop |
+| `B` | `נ` | Cycle A–B Repeat Loop (`A` → `B` → `OFF`) |
+| `V` | `ה` | Toggle Subtitles (or open `.srt` file dialog if none loaded) |
+| `Z` | `ז` | Cycle Aspect Ratio (`Fit` / `Fill` / `16:9`) |
+| `S` | `ד` | Cycle Real-Time Shader Mode |
+| `X` | `ס` | Toggle Split-Screen Compare (drag line; double-click resets to 50%) |
+| `G` / Hold `Shift` | `ע` | Toggle / Hold 3.5× Magnifier Loupe & Pixel Inspector |
+| `D` | `ג` | Toggle Live Studio Deck (Color Grading + Audio EQ) |
+| `A` | `ש` | Toggle 4-Edge Ambilight |
+| `H` | `י` | Cycle HUD (`Scope` / `Vector` / `OFF`) |
+| `C` | `ב` | Save Frame Snapshot PNG to `~/Pictures` |
+| `Ctrl+O` | — | Open Video Files |
+| `Ctrl+B` | — | Toggle Playlist Sidebar |
+| `Alt+M` | — | Toggle Classic Menu Bar |
+| `F1` | — | About Dialog |
+| `Ctrl+Q` | — | Quit |
+
+---
+
+## Installation & Build
+
+### Flatpak (Pre-built Bundle)
+
+Install the bundled Flatpak (uses `org.gnome.Platform//50` with `GSK_RENDERER=vulkan`):
+
+```bash
+flatpak install --user -y io.github.shaykadosh.StudioVulkanCinema.flatpak
+flatpak run io.github.shaykadosh.StudioVulkanCinema
+```
+
+A Flatpak manifest (`io.github.shaykadosh.StudioVulkanCinema.json`) is also included for rebuilding from source against `org.gnome.Sdk//50` and `org.freedesktop.Sdk.Extension.rust-stable`.
+
+### Build from Source (Cargo)
+
+**Dependencies:**
+- Rust toolchain (edition 2021)
+- GTK 4 (≥ 4.22), libadwaita (≥ 1.6), Cairo, pkg-config
+- GStreamer 1.0 + base/good/bad plugins (`playbin`, `videoconvert`, `audioconvert`, `audioresample`, `autoaudiosink`, `equalizer-3bands`, `audiodynamic`, `scaletempo`, `rglimiter`, and optional `spectrum`)
+
+```bash
+cargo build --release
+./target/release/studio-vulkan-cinema [video-or-srt-files...]
+```
+
+Run unit tests and shader benchmarks:
+
+```bash
+cargo test --release -- --nocapture
+```
+
+---
+
+## Project Structure
+
+```text
+studio_vulkan_cinema/
+├── Cargo.toml
+├── Cargo.lock
+├── io.github.shaykadosh.StudioVulkanCinema.json     # Flatpak manifest (GNOME 50)
+├── io.github.shaykadosh.StudioVulkanCinema.flatpak  # Pre-built Flatpak bundle
+├── data/
+│   ├── io.github.shaykadosh.StudioVulkanCinema.desktop
+│   ├── io.github.shaykadosh.StudioVulkanCinema.metainfo.xml
+│   └── io.github.shaykadosh.StudioVulkanCinema.svg
+└── src/
+    ├── main.rs       # GTK 4 / libadwaita UI, fullscreen auto-hide, GStreamer DSP, HUD
+    ├── shaders.rs    # Multi-core L1-LUT pixel engine, PooledBgra, Ambilight & scope stats
+    └── subtitles.rs  # SRT parser (UTF-8, UTF-16 LE/BE, full Windows-1255, overlaps)
+```
+
+---
+
+## Author & License
+
+Created by **Shay Kadosh** (`io.github.shaykadosh.StudioVulkanCinema`).  
+Project license declared in AppStream metadata: **MIT**.
