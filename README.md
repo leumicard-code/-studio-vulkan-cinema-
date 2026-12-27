@@ -2,7 +2,7 @@
 <img width="1138" height="860" alt="image" src="https://github.com/user-attachments/assets/56d92669-9e10-4937-ae36-5a11309ffbf7" />
 
 
-# Studio Vulkan Cinema V3
+# Studio Vulkan Cinema V3.0.0
 
 A fast, native Wayland Linux video player written in **Rust** with **GTK 4 + libadwaita** (`GSK_RENDERER=vulkan`) and a **GStreamer 32-bit float Audio DSP** pipeline — featuring 4-edge Ambilight, real-time video pixel effects, live color grading & EQ, split-screen compare, a 3.5× pixel inspector loupe, broadcast scopes, and full Hebrew subtitle & keyboard-layout support.
 
